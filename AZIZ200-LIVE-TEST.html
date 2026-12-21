@@ -1,0 +1,508 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#091525">
+<title>AZIZ 200 | حاسبة الربح الصافي</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#091525;--panel:#14263d;--gold:#e5bc65;--border:#806b40;--green:#38d58b;--muted:#b7c5d6}
+body{margin:0;background:var(--bg);color:var(--gold);font:16px system-ui,-apple-system,sans-serif}
+main{width:min(100%,580px);margin:0 auto;padding:24px 20px max(30px,env(safe-area-inset-bottom))}
+header{text-align:center;margin:2px 0 26px}
+h1{font-size:36px;letter-spacing:1.5px;margin:0 0 7px;font-weight:800}
+h2{font-size:19px;margin:0;font-weight:600}
+label{display:block;color:var(--muted);font-size:14px;margin:14px 0 7px}
+input,button{font:inherit;width:100%;min-height:49px;border-radius:11px;padding:12px 14px}
+input{border:1px solid var(--border);background:var(--panel);color:white}
+input::placeholder{color:#8494a8}
+input[dir=ltr]{text-align:left;font-variant-numeric:tabular-nums}
+input:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+button{font-weight:750;cursor:pointer;border:none;color:var(--bg);background:var(--gold)}
+button:active{filter:brightness(1.12)}
+#calculate{margin-top:19px}
+#reset{margin-top:17px;background:#991b1b;color:#fff}
+.line{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 0;border-bottom:1px solid #293b50}
+.num{direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums;color:#fff;font-weight:600;white-space:nowrap}
+#results{margin-top:14px}
+.result-card{border:1px solid var(--green);border-radius:16px;background:var(--panel);text-align:center;padding:22px 14px;margin-top:16px}
+.result-card h3{margin:0 0 8px;font-size:17px;font-weight:650}
+.big{font-size:35px;font-weight:800;direction:ltr;unicode-bidi:isolate;color:var(--green);font-variant-numeric:tabular-nums;margin:6px 0}
+.result-card p{font-size:15px;color:white;margin:9px 0}
+.result-card hr{border:0;border-top:1px solid #344254;margin:18px 0}
+.caption{font-size:13px;color:var(--muted)}
+.note{font-size:12px;line-height:1.7;text-align:center;color:var(--muted);margin-top:16px}
+a{color:var(--gold)}
+.error{color:#ff7373;margin:12px 0 0;font-size:14px}
+[hidden]{display:none!important}
+@media(max-width:360px){main{padding:16px 12px}h1{font-size:31px}.big{font-size:30px}.line{font-size:14px}}
+
+.gauge{display:block;width:100%;max-width:390px;margin:12px auto 8px}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0}
+.stat{background:var(--panel);border-radius:12px;min-width:0;padding:15px 7px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center}
+.stat .num{color:var(--gold);font-size:clamp(15px,4vw,22px);white-space:normal;overflow-wrap:anywhere;font-weight:750}
+.stat .caption{line-height:1.5}
+.copy{background:#17653d;color:#fff;margin-top:13px;min-height:45px}
+.copy-status{font-size:13px;color:var(--green);margin-top:8px}
+.goals{background:var(--panel);border-radius:14px;padding:16px 10px;margin-top:16px}
+.goals h3{margin:0 0 12px;font-size:19px;text-align:center}
+table{width:100%;border-collapse:collapse;table-layout:fixed}
+th,td{text-align:center;padding:12px 3px;border-bottom:1px solid #344254;font-size:14px}
+th{font-size:13px;color:var(--muted);font-weight:600}
+td .num{font-size:clamp(12px,3.5vw,17px);white-space:normal;overflow-wrap:anywhere}
+td:last-child .num{color:var(--green)}
+tr.selected{background:#183a39}
+tr.selected td:first-child{border-radius:0 9px 9px 0}
+tr.selected td:last-child{border-radius:9px 0 0 9px}
+tbody tr:last-child td{border-bottom:none}
+.result-card .big{font-size:clamp(27px,7.5vw,36px);overflow-wrap:anywhere}
+
+.tools-panel{background:var(--panel);border:1px solid #344254;border-radius:15px;margin-top:16px;padding:18px 14px}
+.tools-panel h3{font-size:19px;margin:0 0 7px;text-align:center;color:var(--gold)}
+.tools-panel input{background:var(--bg)}
+.tools-panel .stats{margin:13px 0 8px}
+.tools-panel .stat{background:var(--bg);padding:13px 7px}
+.tools-panel button{margin-top:8px}
+.tools-panel button:disabled{opacity:.5;cursor:default}
+.tools-panel .caption{display:block}
+.tools-panel .note{margin:10px 0 0;text-align:right}
+.tools-panel .big{text-align:center;font-size:clamp(25px,7vw,35px);overflow-wrap:anywhere}
+.metric{text-align:center;color:var(--muted);margin:10px 0;font-size:14px}
+.metric .num{color:var(--gold)}
+.risk-bar{height:10px;border-radius:10px;background:#344254;overflow:hidden;display:flex;direction:ltr;gap:2px;margin-top:12px}
+.risk-bar span{height:100%;display:block;transition:width .2s}
+.risk-bar .reward{background:var(--green)}
+.risk-bar .risk{background:#ff6969}
+.positive{color:var(--green)!important}.negative{color:#ff7373!important}.neutral{color:#fff!important}
+
+.live-board{border:1px solid var(--border);border-radius:15px;background:var(--panel);margin:7px 0 17px;padding:15px 12px}
+.live-board h3{font-size:16px;margin:0;text-align:center}
+.live-board .big{margin:9px 0;text-align:center}
+.live-board .stat{background:var(--bg);padding:12px 5px}
+.live-board .stats{margin:8px 0}
+.live-board button{min-height:43px;margin-top:8px}
+.live-board button:disabled{opacity:.5}
+.live-board .live-caption{text-align:center;color:var(--muted);font-size:12px;margin:6px 0;overflow-wrap:anywhere}
+.live-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.live-row button{font-size:13px}
+.live-status{font-size:13px;line-height:1.5;text-align:center;margin:8px 0;color:var(--muted)}
+.live-board details{border-top:1px solid #344254;padding-top:10px;margin-top:10px}
+.live-board summary{cursor:pointer;font-size:13px;color:var(--muted)}
+.live-board details input{background:var(--bg);font-size:14px}
+.live-board .alert-target{color:var(--green);font-weight:650;text-align:center;font-size:14px;line-height:1.6}
+</style></head>
+<body><main>
+<header><h1>AZIZ 200</h1><h2>حاسبة الربح الصافي</h2></header>
+<form id="calculator">
+<label for="symbol">رمز الشركة</label><input id="symbol" dir="ltr" type="text" maxlength="15" placeholder="ABC" autocomplete="off" autocapitalize="characters" spellcheck="false">
+<section class="live-board" aria-labelledby="liveTitle">
+<h3 id="liveTitle">المتابعة المباشرة</h3>
+<p id="liveStatus" class="live-status" role="status">أدخل رمز السهم لبدء المتابعة.</p>
+<div class="big neutral" id="livePrice">—</div>
+<p class="live-caption">آخر صفقة • <span id="liveSource">—</span></p>
+<div class="stats">
+<div class="stat"><span class="caption">أعلى طلب شراء</span><span class="num" id="liveBid">—</span></div>
+<div class="stat"><span class="caption">أقل عرض بيع</span><span class="num" id="liveAsk">—</span></div>
+</div>
+<p class="live-caption" id="liveTradeTime">وقت الصفقة: —</p>
+<p class="live-caption" id="liveQuoteTime">وقت العرض والطلب: —</p>
+<p class="live-caption" id="liveRequestTime">آخر اتصال: —</p>
+<button type="button" id="adoptLive" disabled>اعتماد السعر الحالي في الحاسبة</button>
+<div class="live-row">
+<button type="button" id="refreshLive">تحديث</button>
+<button type="button" id="soundLive" aria-pressed="false">تفعيل صوت التنبيه</button>
+</div>
+<p class="live-caption">تحديث كل 10 ثوانٍ أثناء فتح الصفحة</p>
+<details>
+<summary>إعدادات اتصال السيرفر</summary>
+<label for="liveServer">رابط الخدمة (اختياري عند فتحها من السيرفر نفسه)</label>
+<input id="liveServer" dir="ltr" type="text" inputmode="url" placeholder="https://your-server.example/aziz200-live/" autocomplete="off">
+<label for="liveAccess">رمز وصول الخدمة (إن كان مطلوبًا)</label>
+<input id="liveAccess" dir="ltr" type="password" autocomplete="off" placeholder="رمز خاص، وليس مفتاح Alpaca">
+<button type="button" id="applyLive">حفظ الاتصال لهذه الجلسة</button>
+<p class="live-caption">مفاتيح مزود البيانات تبقى على السيرفر فقط.</p>
+</details>
+</section>
+<label for="buyPrice">سعر شراء السهم بالدولار</label><input id="buyPrice" type="number" dir="ltr" min="0.0001" max="100000" step="0.0001" inputmode="decimal" placeholder="0.6500" required>
+<label for="quantity">عدد الأسهم</label><input id="quantity" type="number" dir="ltr" min="1" max="1000000" step="1" inputmode="numeric" placeholder="200" required>
+<label for="goal">الربح المطلوب بالدولار</label><input id="goal" type="number" dir="ltr" min="0" max="1000000" step="0.01" inputmode="decimal" value="20.00" required>
+<button type="submit" id="calculate">احسب سعر البيع</button>
+<p id="error" class="error" role="alert" hidden></p>
+</form>
+<section class="live-board" id="livePosition" aria-labelledby="livePositionTitle">
+<h3 id="livePositionTitle">الربح والخسارة المباشرة</h3>
+<div class="big neutral" id="livePnl">—</div>
+<p class="live-caption">صافي تقديري بعد العمولات حسب آخر صفقة حديثة</p>
+<div class="stats">
+<div class="stat"><span class="caption">المتبقي لتجاوز الربح المطلوب</span><span class="num" id="liveRemaining">—</span></div>
+<div class="stat"><span class="caption">سعر البيع المستهدف</span><span class="num" id="liveGoalPrice">—</span></div>
+</div>
+<p class="alert-target" id="liveTargetAlert" hidden></p>
+<p class="live-caption" id="livePnlNote">أدخل سعر الشراء والكمية والهدف.</p>
+</section>
+<section id="results" aria-live="polite" hidden>
+<svg class="gauge" viewBox="0 0 320 180" role="img" aria-label="صافي الربح المستهدف">
+<path d="M40 145 A120 120 0 0 1 280 145" fill="none" stroke="#344254" stroke-width="16" stroke-linecap="round"/>
+<path id="gaugeArc" d="M40 145 A120 120 0 0 1 280 145" fill="none" stroke="#38d58b" stroke-width="16" stroke-linecap="round" pathLength="100" stroke-dasharray="100 100"/>
+<text id="profit" x="160" y="100" font-size="36" font-weight="800" text-anchor="middle" fill="#38d58b" direction="ltr"></text>
+<text x="160" y="125" font-size="13" text-anchor="middle" fill="#e5bc65">صافي الربح المستهدف</text>
+<text x="40" y="174" font-size="12" text-anchor="middle" fill="#e5bc65" direction="ltr">$0</text>
+<text id="gaugeGoal" x="280" y="174" font-size="12" text-anchor="middle" fill="#e5bc65" direction="ltr"></text>
+</svg>
+<div class="stats">
+<div class="stat"><span class="caption">قيمة الشراء</span><span class="num" id="gross"></span></div>
+<div class="stat"><span class="caption">عمولة الشراء</span><span class="num" id="buyFee"></span></div>
+<div class="stat"><span class="caption">إجمالي تكلفة الشراء</span><span class="num" id="cost"></span></div>
+<div class="stat"><span class="caption">عمولة البيع المتوقعة</span><span class="num" id="sellFee"></span></div>
+<div class="stat"><span class="caption">إجمالي العمولات</span><span class="num" id="totalFees"></span></div>
+<div class="stat"><span class="caption">سعر التعادل</span><span class="num" id="breakEven"></span></div>
+</div>
+<p class="metric">نسبة إجمالي العمولات من قيمة الشراء: <b id="feeRatio" class="num">—</b></p>
+<div class="result-card">
+<h3>سعر البيع المطلوب</h3><div id="target" class="big"></div>
+<p>الارتفاع المطلوب: <b id="rise" class="num"></b> سنت</p>
+<p>نسبة الصعود: <b id="percent" class="num"></b></p>
+<button id="copyPrice" class="copy" type="button">نسخ سعر البيع</button>
+<div class="copy-status" id="copyStatus" role="status" hidden></div>
+</div>
+<div class="goals"><h3>أهداف الربح الصافي</h3>
+<table><thead><tr><th scope="col">الهدف</th><th scope="col">سعر البيع</th><th scope="col">الصافي</th></tr></thead><tbody id="goalRows"></tbody></table>
+<p class="note">جميع الأهداف تتجاوز قيمة الربح المطلوبة بعد الرسوم التقديرية والضريبة.</p>
+</div>
+</section>
+<section class="tools-panel" aria-labelledby="capitalTitle">
+<h3 id="capitalTitle">حاسبة رأس المال</h3>
+<label for="capital">رأس المال المتاح بالدولار</label>
+<input id="capital" type="number" dir="ltr" min="0.01" max="100000000000" step="0.01" inputmode="decimal" placeholder="300.00">
+<div class="stats" aria-live="polite">
+<div class="stat"><span class="caption">عدد الأسهم الممكن شراؤها</span><span class="num" id="affordable">—</span></div>
+<div class="stat"><span class="caption">التكلفة مع عمولة الشراء</span><span class="num" id="capitalCost">—</span></div>
+</div>
+<button type="button" id="adoptQuantity" disabled>اعتماد الكمية في الحاسبة</button>
+<p class="note" id="capitalNote">أدخل سعر الشراء ورأس المال لحساب الكمية.</p>
+</section>
+<section class="tools-panel" aria-labelledby="saleTitle">
+<h3 id="saleTitle">حاسبة الربح والخسارة</h3>
+<label for="salePrice">سعر البيع الافتراضي بالدولار</label>
+<input id="salePrice" type="number" dir="ltr" min="0.0001" max="100000" step="0.0001" inputmode="decimal" placeholder="1.3900">
+<div class="big neutral" id="scenarioNet" aria-live="polite">—</div>
+<p class="metric">صافي الربح أو الخسارة بعد العمولات</p>
+<div class="stats">
+<div class="stat"><span class="caption">العائد على تكلفة الشراء</span><span class="num" id="scenarioReturn">—</span></div>
+<div class="stat"><span class="caption">إجمالي عمولات الصفقة</span><span class="num" id="scenarioFees">—</span></div>
+</div>
+<p id="scenarioNote" class="note">أدخل كمية الأسهم وسعر الشراء والبيع الافتراضي.</p>
+</section>
+<section class="tools-panel" aria-labelledby="stopTitle">
+<h3 id="stopTitle">حاسبة حد الخسارة</h3>
+<label for="maxLoss">أقصى خسارة مستهدفة بالدولار</label>
+<input id="maxLoss" type="number" dir="ltr" min="0" max="1000000" step="0.01" inputmode="decimal" value="20.00">
+<div class="stats" aria-live="polite">
+<div class="stat"><span class="caption">سعر البيع عند حد الخسارة</span><span class="num" id="stopPrice">—</span></div>
+<div class="stat"><span class="caption">صافي الخسارة عند هذا السعر</span><span class="num negative" id="stopNet">—</span></div>
+</div>
+<p class="note" id="stopNote">التقدير مشروط بتنفيذ البيع بالسعر المحسوب؛ الانزلاق السعري قد يزيد الخسارة.</p>
+</section>
+<section class="tools-panel" aria-labelledby="riskTitle">
+<h3 id="riskTitle">نسبة العائد إلى المخاطرة</h3>
+<div class="big neutral" id="riskRatio" aria-live="polite">—</div>
+<div class="stats">
+<div class="stat"><span class="caption">صافي الربح المستهدف</span><span class="num positive" id="riskReward">—</span></div>
+<div class="stat"><span class="caption">الخسارة المقدرة عند الحد</span><span class="num negative" id="riskLoss">—</span></div>
+</div>
+<div class="risk-bar" id="riskBar" hidden aria-hidden="true"><span class="reward" id="rewardBar"></span><span class="risk" id="lossBar"></span></div>
+<p class="note">مقارنة حسابية بين الربح والخسارة المقدّرين بعد الرسوم، وليست ضمانًا أو توصية.</p>
+</section>
+<button type="button" id="reset">مسح البيانات وحساب جديد</button>
+<p class="note">الرسوم تقديرية وفق <a href="https://www.sahmcapital.com/support/detail/us-stock-fees-schedule" target="_blank" rel="noopener">تعرفة سهم للأسهم الأمريكية</a> وتشمل ضريبة 15%. الفاتورة الفعلية هي المرجع النهائي. سعر البيع مقرب للأعلى؛ لا يعني أنه سيتحقق في السوق.</p>
+</main>
+<script>
+"use strict";
+/* CALC_START — all monetary results use integer cents; price is integer ten-thousandths. */
+const cent=n=>Math.round(n*100+1e-8);
+const priceUnits=n=>Math.round(n*10000);
+const gross=(q,u)=>Math.round(q*u/100);
+function fee(q,u,sell,vat=true){
+ const p=u/10000, value=q*p, parts={
+ commission:cent(Math.min(Math.max(q*.015,p<=5?.49:1.99),value*.015)),
+ settlement:cent(Math.min(Math.max(q*.003,.01),value*.07)),
+ cat:cent(Math.max(q*.000003,.01)),
+ sec:sell?cent(Math.max(value*.0000206,.01)):0,
+ finra:sell?cent(Math.min(Math.max(q*.000195,.01),9.79)):0};
+ const base=Object.values(parts).reduce((a,b)=>a+b,0);parts.vat=vat?Math.round(base*.15):0;parts.total=base+parts.vat;return parts;
+}
+function net(q,b,u,buyFee,vat=true){return gross(q,u)-gross(q,b)-buyFee-fee(q,u,true,vat).total}
+function tick(u){return u<10000?1:100}
+function ceilTick(u){return Math.ceil(u/tick(u))*tick(u)}
+function targetFor(q,b,buyFee,goalCents,vat=true,strict=true){
+ const threshold=goalCents+(strict?1:0), ok=u=>net(q,b,u,buyFee,vat)>=threshold;
+ // Search separately by fee tier/tick regime; the minimum fee can change at $5.
+ for(const [start,end,step] of [[1,9999,1],[10000,50000,100],[50100,1000000000,100]]){
+   let l=Math.ceil(Math.max(b,start)/step),r=Math.floor(end/step);if(l>r||!ok(r*step))continue;
+   while(l<r){const m=Math.floor((l+r)/2);if(ok(m*step))r=m;else l=m+1}
+   if(ok(l*step))return l*step;
+ }throw Error('تعذر تحديد السعر ضمن نطاق الحاسبة');
+}
+function calculate(q,b,goalCents,vat=true,override=null){
+ if(!Number.isSafeInteger(q)||q<1||q>1000000||!Number.isSafeInteger(b)||b<1||b>1000000000||!Number.isSafeInteger(goalCents)||goalCents<0||goalCents>100000000)throw Error('تحقق من السعر والكمية والهدف');
+ const buy=fee(q,b,false,vat),buyFee=override===null?buy.total:override;
+ const target=targetFor(q,b,buyFee,goalCents,vat),breakEven=targetFor(q,b,buyFee,0,vat,false);
+ const sell=fee(q,target,true,vat);
+ return {q,b,goalCents,vat,buy,buyFee,target,breakEven,sell,gross:gross(q,b),cost:gross(q,b)+buyFee,profit:net(q,b,target,buyFee,vat)};
+}
+/* CALC_END */
+const $=id=>document.getElementById(id);
+const m=c=>'$'+(c/100).toFixed(2);
+const p=u=>'$'+(u/10000).toFixed(4);
+let currentTarget=null, currentCalc=null;
+function clearResult(){currentTarget=null;currentCalc=null;$('results').hidden=true;$('error').hidden=true;$('copyStatus').textContent='';$('copyStatus').hidden=true;$('goalRows').replaceChildren();}
+function displayCalculation(){
+ clearResult();
+ const q=Number($('quantity').value), price=Number($('buyPrice').value), goal=Number($('goal').value);
+ try{
+   if(!$('buyPrice').value||!$('quantity').value||!$('goal').value||!Number.isFinite(price)||Math.abs(price*10000-priceUnits(price))>1e-5||!Number.isFinite(goal)||Math.abs(goal*100-cent(goal))>1e-5)throw Error('تحقق من سعر الشراء وعدد الأسهم والربح المطلوب.');
+   const c=calculate(q,priceUnits(price),cent(goal),true);
+   const values={gross:m(c.gross),buyFee:m(c.buyFee),cost:m(c.cost),sellFee:m(c.sell.total),totalFees:m(c.buyFee+c.sell.total),breakEven:p(c.breakEven),target:p(c.target),rise:((c.target-c.b)/100).toFixed(2),percent:((c.target/c.b-1)*100).toFixed(2)+'%',profit:m(c.profit)};
+   for(const [id,value] of Object.entries(values))$(id).textContent=value;
+   currentTarget=(c.target/10000).toFixed(4);
+   currentCalc=c;
+   $('feeRatio').textContent=c.gross>0?((c.buyFee+c.sell.total)/c.gross*100).toFixed(2)+'%':'—';
+   const profitText=m(c.profit);
+   $('profit').setAttribute('font-size',profitText.length>12?'20':profitText.length>9?'27':'36');
+   $('gaugeGoal').textContent='$'+(cent(goal)/100).toLocaleString('en-US',{maximumFractionDigits:2});
+   $('gaugeArc').setAttribute('stroke-dasharray',Math.min(100,Math.max(0,c.profit/Math.max(1,c.goalCents)*100))+' 100');
+   const rows=$('goalRows');
+   for(const g of [10,20,30,40,50]){
+     const row=document.createElement('tr');
+     if(cent(goal)===g*100)row.className='selected';
+     let values;
+     try{const t=calculate(q,priceUnits(price),g*100,true);values=['$'+g,(t.target/10000).toFixed(4),m(t.profit)];}
+     catch{values=['$'+g,'—','—'];}
+     for(const value of values){const cell=document.createElement('td'),span=document.createElement('span');span.className='num';span.textContent=value;cell.appendChild(span);row.appendChild(cell);}
+     rows.appendChild(row);
+   }
+   $('results').hidden=false;
+ }catch(e){$('error').textContent=e.message;$('error').hidden=false;}
+ refreshTools();
+}
+$('calculator').addEventListener('submit',e=>{e.preventDefault();displayCalculation()});
+$('calculator').addEventListener('input',()=>{clearResult();refreshTools();});
+$('reset').addEventListener('click',()=>{
+ $('calculator').reset();$('goal').value='20.00';$('capital').value='';$('salePrice').value='';$('maxLoss').value='20.00';clearResult();refreshTools();$('symbol').focus();
+});
+$('copyPrice').addEventListener('click',async()=>{
+ const requested=currentTarget;if(!requested)return;
+ let copied=false;
+ try{if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(requested);copied=true;}}catch{}
+ if(!copied){
+   const input=document.createElement('textarea');input.value=requested;input.setAttribute('readonly','');input.style.cssText='position:fixed;left:0;top:0;opacity:0;pointer-events:none';document.body.appendChild(input);
+   try{input.focus();input.select();input.setSelectionRange(0,input.value.length);copied=document.execCommand('copy');}catch{}finally{input.remove();}
+ }
+ if(requested!==currentTarget)return;
+ $('copyStatus').textContent=copied?'تم نسخ سعر البيع: '+requested:'تعذر النسخ تلقائيًا؛ حدد السعر وانسخه يدويًا.';
+ $('copyStatus').hidden=false;
+});
+
+function parsePrice(id){
+ const raw=$(id).value,n=Number(raw),u=priceUnits(n);
+ return raw && Number.isFinite(n)&&Number.isSafeInteger(u)&&u>=1&&u<=1000000000&&Math.abs(n*10000-u)<1e-5?u:null;
+}
+function parseCash(id,max){
+ const raw=$(id).value,n=Number(raw),c=cent(n);
+ return raw&&Number.isFinite(n)&&Number.isSafeInteger(c)&&c>=0&&c<=max&&Math.abs(n*100-c)<1e-3?c:null;
+}
+function affordableQuantity(b,budget){
+ const cost=q=>q?gross(q,b)+fee(q,b,false,true).total:0;
+ let lo=0,hi=1000000;
+ while(lo<hi){const mid=Math.ceil((lo+hi)/2);if(cost(mid)<=budget)lo=mid;else hi=mid-1;}
+ return {q:lo,cost:cost(lo)};
+}
+function stopFor(q,b,buyFee,lossLimit){
+ const ok=u=>net(q,b,u,buyFee,true)>=-lossLimit;
+ for(const [start,end,step] of [[1,9999,1],[10000,50000,100],[50100,1000000000,100]]){
+   let l=Math.ceil(start/step),r=Math.floor(Math.min(b,end)/step);
+   if(l>r||!ok(r*step))continue;
+   while(l<r){const mid=Math.floor((l+r)/2);if(ok(mid*step))r=mid;else l=mid+1;}
+   const price=l*step,pnl=net(q,b,price,buyFee,true);
+   if(pnl>=-lossLimit)return {price,pnl};
+ }
+ return null;
+}
+const signed=c=>(c>0?'+':c<0?'−':'')+m(Math.abs(c));
+function paint(id,value){
+ const node=$(id);
+ node.textContent=value===null?'—':signed(value);
+ node.classList.remove('positive','negative','neutral');
+ node.classList.add(value>0?'positive':value<0?'negative':'neutral');
+}
+function show(id,value){$(id).textContent=value;}
+let capitalQuantity=0;
+function refreshTools(){
+ const b=parsePrice('buyPrice'),q=Number($('quantity').value),
+ validQ=Number.isSafeInteger(q)&&q>=1&&q<=1000000,
+ budget=parseCash('capital',10000000000000),u=parsePrice('salePrice'),
+ limit=parseCash('maxLoss',100000000);
+ capitalQuantity=0;
+ show('affordable','—');show('capitalCost','—');
+ show('capitalNote','أدخل سعر الشراء ورأس المال لحساب الكمية.');
+ if(b!==null&&budget!==null){
+  const cap=affordableQuantity(b,budget);capitalQuantity=cap.q;
+  show('affordable',cap.q.toLocaleString('en-US'));show('capitalCost',m(cap.cost));
+  show('capitalNote',cap.q===0?'رأس المال لا يكفي لشراء سهم واحد مع الرسوم.':cap.q===1000000?'تم بلوغ الحد الأقصى للكمية في الحاسبة.':'المبلغ المتبقي: '+m(budget-cap.cost));
+ }
+ $('adoptQuantity').disabled=!capitalQuantity;
+ paint('scenarioNet',null);show('scenarioReturn','—');show('scenarioFees','—');
+ $('scenarioReturn').classList.remove('positive','negative','neutral');
+ show('scenarioNote','أدخل كمية الأسهم وسعر الشراء والبيع الافتراضي.');
+ show('stopPrice','—');paint('stopNet',null);
+ show('stopNote','التقدير مشروط بتنفيذ البيع بالسعر المحسوب؛ الانزلاق السعري قد يزيد الخسارة.');
+ show('riskRatio','—');show('riskReward',currentCalc?m(currentCalc.profit):'—');show('riskLoss','—');$('riskBar').hidden=true;
+ if(b===null||!validQ)return;
+ const buyFee=fee(q,b,false,true).total,cost=gross(q,b)+buyFee;
+ if(u!==null){
+  const pnl=net(q,b,u,buyFee,true);
+  paint('scenarioNet',pnl);show('scenarioReturn',cost>0?((pnl/cost)*100).toFixed(2)+'%':'—');
+  $('scenarioReturn').classList.add(pnl>0?'positive':pnl<0?'negative':'neutral');
+  show('scenarioFees',m(buyFee+fee(q,u,true,true).total));
+  show('scenarioNote','الصافي محسوب بعد عمولة الشراء والبيع والضريبة التقديرية.');
+ }
+ if(limit===null)return;
+ const stop=stopFor(q,b,buyFee,limit);
+ if(!stop){show('stopNote','لا يوجد سعر بيع عند سعر الشراء أو أقل منه يلتزم بهذا الحد؛ قد تتجاوز الرسوم وحدها الحد المحدد.');return;}
+ show('stopPrice',p(stop.price));paint('stopNet',stop.pnl);
+ if(stop.pnl<0){
+  const loss=-stop.pnl;
+  show('riskLoss',m(loss));
+  if(currentCalc){
+   const ratio=currentCalc.profit/loss;
+   show('riskRatio',ratio.toFixed(2)+':1');
+   const share=currentCalc.profit/(currentCalc.profit+loss)*100;
+   $('rewardBar').style.width=share+'%';$('lossBar').style.width=(100-share)+'%';$('riskBar').hidden=false;
+  }
+ }
+}
+for(const id of ['capital','salePrice','maxLoss'])$(id).addEventListener('input',refreshTools);
+$('adoptQuantity').addEventListener('click',()=>{
+ if(!capitalQuantity)return;
+ $('quantity').value=String(capitalQuantity);displayCalculation();
+});
+refreshTools();
+/* Independent live monitoring — quotes never overwrite purchase inputs. */
+const LIVE_INTERVAL=10000,LIVE_FRESH_MS=30000;
+let liveSymbol='',liveData=null,livePreviousPrice=null,liveMove=0,liveError='',liveRequestAt=null,liveBusy=false,liveGeneration=0,liveController=null,liveDebounce=null,liveTimer=null,liveBase='',liveAccessCode='',liveSound=false,liveAudio=null,liveAlertKey='',liveAlerted=false;
+const symbolPattern=/^[A-Z][A-Z0-9.-]{0,14}$/;
+function normalizedSymbol(){return $('symbol').value.trim().toUpperCase();}
+function eventTime(s){
+ if(typeof s!=='string')return null;
+ const v=Date.parse(s.replace(/(\.\d{3})\d+(?=Z|[+-]\d{2}:\d{2}$)/,'$1'));
+ return Number.isFinite(v)&&v<=Date.now()+5000?v:null;
+}
+function validMarketPrice(v){return typeof v==='number'&&Number.isFinite(v)&&v>0&&v<=100000;}
+function ageText(v){if(v===null)return '—';return Math.max(0,Math.floor((Date.now()-v)/1000))+' ث';}
+function dateText(v){if(v===null)return '—';return new Date(v).toLocaleString('ar-SA',{timeZone:'Asia/Riyadh',calendar:'gregory',hour12:false})+' (الرياض)';}
+function marketPrice(v){return validMarketPrice(v)?'$'+v.toFixed(4):'—';}
+function cleanEndpoint(raw){
+ if(!raw){if(location.hostname.endsWith('.github.io')||!/^https?:$/.test(location.protocol))throw Error('حدد رابط خدمة السيرفر أولًا.');return new URL('api/quote',location.href);}
+ const base=new URL(raw);
+ if(base.protocol!=='https:'&&!(base.protocol==='http:'&&['localhost','127.0.0.1'].includes(base.hostname)))throw Error('استخدم رابط HTTPS لخدمة السيرفر.');
+ if(base.username||base.password||base.search||base.hash)throw Error('أدخل رابط الخدمة دون بيانات دخول أو إضافات.');
+ if(!base.pathname.endsWith('/'))base.pathname+='/';
+ return new URL('api/quote',base);
+}
+function direction(id,change){
+ const el=$(id);el.classList.remove('positive','negative','neutral');
+ el.classList.add(change>0?'positive':change<0?'negative':'neutral');
+}
+function playSignal(){
+ if(!liveSound||!liveAudio||liveAudio.state!=='running')return;
+ try{const t=liveAudio.currentTime;for(let i=0;i<2;i++){const o=liveAudio.createOscillator(),g=liveAudio.createGain();o.frequency.value=i?880:660;g.gain.setValueAtTime(.09,t+i*.2);g.gain.exponentialRampToValueAtTime(.001,t+i*.2+.16);o.connect(g);g.connect(liveAudio.destination);o.start(t+i*.2);o.stop(t+i*.2+.17);}}catch{}
+}
+function liveRender(){
+ const d=liveData,t=eventTime(d?.tradeTime),qt=eventTime(d?.quoteTime);
+ const fresh=!!d&&validMarketPrice(d.price)&&t!==null&&Date.now()-t<=LIVE_FRESH_MS&&!liveError;
+ const quoteFresh=!!d&&qt!==null&&Date.now()-qt<=LIVE_FRESH_MS&&!liveError;
+ show('livePrice',marketPrice(d?.price));direction('livePrice',fresh?liveMove:0);
+ show('liveBid',marketPrice(d?.bid));show('liveAsk',marketPrice(d?.ask));
+ show('liveTradeTime','وقت الصفقة: '+dateText(t)+' • العمر: '+ageText(t));
+ show('liveQuoteTime','وقت العرض والطلب: '+dateText(qt)+(qt!==null?(quoteFresh?' • حديث':' • غير حديث'):''));
+ show('liveRequestTime','آخر اتصال ناجح: '+dateText(liveRequestAt));
+ show('liveSource',d?.feed==='sip'?'SIP':d?.feed==='iex'?'IEX (تغطية جزئية)':'—');
+ show('liveStatus',!liveSymbol?'أدخل رمز السهم لبدء المتابعة.':liveError?liveError:!d?(liveBusy?'جاري جلب السعر…':'بانتظار السعر…'):fresh?'متصل • سعر حديث': 'متصل • آخر صفقة غير حديثة أو غير متاحة');
+ $('adoptLive').disabled=!fresh;
+ paint('livePnl',null);show('liveRemaining','—');show('liveGoalPrice','—');$('liveTargetAlert').hidden=true;
+ const b=parsePrice('buyPrice'),q=Number($('quantity').value),goal=parseCash('goal',100000000);
+ if(b===null||!Number.isSafeInteger(q)||q<1||q>1000000||goal===null){
+  liveAlertKey='';liveAlerted=false;show('livePnlNote','أدخل سعر الشراء والكمية والهدف.');return;
+ }
+ const key=[liveSymbol,b,q,goal].join('|');
+ if(key!==liveAlertKey){liveAlertKey=key;liveAlerted=false;}
+ try{const c=currentCalc&&currentCalc.q===q&&currentCalc.b===b&&currentCalc.goalCents===goal?currentCalc:calculate(q,b,goal,true);show('liveGoalPrice',p(c.target));}catch{}
+ if(!fresh){show('livePnlNote','بانتظار سعر حديث؛ لا نحسب أرباحًا من سعر غير حديث.');return;}
+ const u=priceUnits(d.price);
+ if(u<1){show('livePnlNote','السعر خارج دقة الحاسبة.');return;}
+ const pnl=net(q,b,u,fee(q,b,false,true).total,true);
+ paint('livePnl',pnl);show('liveRemaining',m(Math.max(0,goal+1-pnl)));
+ show('livePnlNote','تقدير حسب آخر صفقة، وليس ضمانًا لسعر تنفيذ البيع.');
+ if(pnl>goal){$('liveTargetAlert').hidden=false;show('liveTargetAlert','السعر المرصود تجاوز هدف الربح الصافي');if(!liveAlerted){liveAlerted=true;playSignal();}}
+ // Alert once for each unchanged symbol, entry, quantity and goal.
+}
+function changeLiveSymbol(){
+ const next=normalizedSymbol();
+ if(liveController)liveController.abort();
+ liveGeneration++;liveSymbol=symbolPattern.test(next)?next:'';liveData=null;livePreviousPrice=null;liveMove=0;liveError='';liveRequestAt=null;liveBusy=false;liveAlertKey='';liveAlerted=false;
+ if(liveDebounce!==null)clearTimeout(liveDebounce);
+ if(liveTimer!==null){clearInterval(liveTimer);liveTimer=null;}
+ liveRender();
+ if(next&&!liveSymbol){show('liveStatus','تحقق من رمز السهم الأمريكي.');return;}
+ if(liveSymbol){const generation=liveGeneration;liveDebounce=setTimeout(()=>{if(generation!==liveGeneration)return;pollLive();liveTimer=setInterval(pollLive,LIVE_INTERVAL);},400);}
+}
+async function pollLive(){
+ if(liveBusy||!liveSymbol)return;
+ const generation=liveGeneration,symbol=liveSymbol;
+ let endpoint;
+ try{endpoint=cleanEndpoint(liveBase);endpoint.searchParams.set('symbol',symbol);}
+ catch(e){liveError=e.message;liveRender();return;}
+ liveBusy=true;liveController=new AbortController();
+ const ctl=liveController,timeout=setTimeout(()=>ctl.abort(),8000);
+ liveRender();
+ try{
+  const headers={'Accept':'application/json'};
+  if(liveAccessCode)headers.Authorization='Bearer '+liveAccessCode;
+  const r=await fetch(endpoint.href,{headers,cache:'no-store',signal:ctl.signal,credentials:'same-origin'});
+  if(!r.ok)throw Error(r.status===401||r.status===403?'تحقق من رمز وصول السيرفر أو صلاحية الاتصال.':r.status===429?'تجاوز حد طلبات الأسعار — إعادة المحاولة تلقائيًا.':'تعذر الاتصال بمصدر الأسعار.');
+  const data=await r.json();
+  if(generation!==liveGeneration||symbol!==liveSymbol)return;
+  if(!data||data.symbol!==symbol||!['iex','sip'].includes(data.feed))throw Error('رد غير صالح من خدمة الأسعار.');
+  const next=validMarketPrice(data.price)?data.price:null;
+  liveMove=next!==null&&livePreviousPrice!==null?Math.sign(next-livePreviousPrice):0;
+  if(next!==null)livePreviousPrice=next;
+  liveData={price:next,tradeTime:data.tradeTime,bid:validMarketPrice(data.bid)?data.bid:null,ask:validMarketPrice(data.ask)?data.ask:null,quoteTime:data.quoteTime,feed:data.feed};
+  liveRequestAt=Date.now();liveError='';
+ }catch(e){if(generation===liveGeneration)liveError=e.name==='AbortError'?'انتهت مهلة الاتصال — إعادة المحاولة تلقائيًا.':(e instanceof Error&&e.message!=='Failed to fetch'?e.message:'تعذر الاتصال بالسيرفر — إعادة المحاولة تلقائيًا.');}
+ finally{clearTimeout(timeout);if(generation===liveGeneration){liveBusy=false;liveController=null;liveRender();}}
+}
+$('symbol').addEventListener('input',()=>{if(normalizedSymbol()!==liveSymbol)changeLiveSymbol();});
+$('calculator').addEventListener('input',liveRender);
+$('calculator').addEventListener('submit',liveRender);
+$('adoptQuantity').addEventListener('click',liveRender);
+$('reset').addEventListener('click',changeLiveSymbol);
+$('refreshLive').addEventListener('click',()=>{if(liveSymbol!==normalizedSymbol()||!liveSymbol)changeLiveSymbol();else pollLive();});
+$('applyLive').addEventListener('click',()=>{
+ try{const raw=$('liveServer').value.trim();cleanEndpoint(raw);liveBase=raw;liveAccessCode=$('liveAccess').value.trim();$('liveAccess').value='';changeLiveSymbol();}
+ catch(e){show('liveStatus',e.message);}
+});
+$('adoptLive').addEventListener('click',()=>{
+ const t=eventTime(liveData?.tradeTime);
+ if(liveError||t===null||Date.now()-t>LIVE_FRESH_MS||!validMarketPrice(liveData?.price))return;
+ $('buyPrice').value=liveData.price.toFixed(4);clearResult();refreshTools();liveRender();
+});
+$('soundLive').addEventListener('click',async()=>{
+ if(liveSound){liveSound=false;$('soundLive').setAttribute('aria-pressed','false');show('soundLive','تفعيل صوت التنبيه');return;}
+ try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw Error();if(!liveAudio)liveAudio=new AC();await liveAudio.resume();liveSound=liveAudio.state==='running';$('soundLive').setAttribute('aria-pressed',String(liveSound));show('soundLive',liveSound?'إيقاف صوت التنبيه':'الصوت غير متاح');if(liveSound)playSignal();}
+ catch{liveSound=false;show('soundLive','الصوت غير متاح');}
+});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){liveRender();pollLive();}});
+setInterval(liveRender,1000);
+liveRender();
+</script></body></html>
